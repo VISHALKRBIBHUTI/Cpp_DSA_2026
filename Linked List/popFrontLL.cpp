@@ -14,6 +14,13 @@ class Node{
         this->data = data;
         this->next = nullptr;
     }
+
+    ~Node(){
+        if(next!= nullptr){
+            delete next;
+            next = nullptr;
+        }
+    }
 };
 
 // Manages the Linked List
@@ -26,6 +33,14 @@ class List{
     List(){
         head = nullptr;
         tail = nullptr;
+    }
+
+    ~List(){
+
+        if(head!= nullptr){
+            delete head;
+            head = nullptr;
+        }
     }
 
     // Insert From Front
@@ -52,29 +67,82 @@ class List{
 
     // Insert in Middle
     void push_In_middle(int data , int pos){
-        Node* newNode = new Node(data);
-        Node* temp = head;
-        if(pos == 0){
-            newNode->next = head;
-            head = newNode;
+
+        // 1. verifying is pos is valid
+        if(pos < 0){
+            cout<<"Invalid Position! "<<'\n';
             return;
         }
-        for(int i = 1; i<pos; i++){
+
+        // 2. let say User Want to Insert at pos == 0
+        if(pos == 0){
+            Node* newNode = new Node(data);
+            newNode->next = head;
+            head = newNode;
+
+            if(tail == nullptr){
+                tail = newNode;
+            }
+
+            return;
+        }
+
+        // 3. If Postion is in middle 
+        Node* temp = head;
+        for(int i = 0 ; i<pos-1; i++){
             if(temp == nullptr){
-                cout<<"Given Position is Invalid "<<'\n';
+                cout<<"Invalid Position "<<'\n';
                 return;
             }
             temp = temp->next;
         }
+        if(temp == nullptr){
+            cout<<"Invalid Position "<<'\n';
+            return;
+        }
+
+        Node* newNode = new Node(data);
         newNode->next = temp->next;
-        temp->next = newNode;  
+        temp->next = newNode;
+
+        // 4. if let suppose insert at last of linked list
+        if(temp == tail){
+            tail = newNode;
+        }
+
     }
 
     // Pop from Front
-    int pop_front(){
+    int pop_front() {
+
+        // 1. Check if list is empty
+        if(head == nullptr) {
+            cout << "Linked List is empty\n";
+            return -1;
+        }
+
+        // 2. Store the first node's address
+        Node* temp = head;
+
+        // 3. Save the data before deleting
         int deleted_data = head->data;
+
+        // 4. Move head to the next node
         head = head->next;
-        return deleted_data; // or (*head).data
+
+        // 5. If list becomes empty, reset tail
+        if(head == nullptr) {
+            tail = nullptr;
+        }
+
+        // 6. Disconnect the node from remaining list
+        temp->next = nullptr;
+
+        // 7. Delete the original first node
+        delete temp;
+
+        // 8. Return deleted value
+        return deleted_data;
     }
 
 
